@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Theory · Module 1 · Interactive Learning</title>
+<meta name="description" content="GAMAT401 Module 1: Introduction to Graphs. Interactive notes, graph lab, calculators, quiz and flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14213D; --navy2:#1F2E52; --paper:#F7F6F1; --card:#FFFFFF; --sand:#EBE8DF;
+  --orange:#E07A2E; --rust:#A84C14; --ink:#14213D; --muted:#4A5568; --line:#D9D5C8;
+  --good:#1E7B4F; --goodbg:#E3F3EA; --bad:#B42318; --badbg:#FDECEA; --blue:#2F6FB5; --bluebg:#E6EFF8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Nunito Sans',Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:'Domine',Georgia,serif;margin:0 0 .5em;line-height:1.2}
+a{color:var(--rust)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* header */
+header.hero{background:var(--navy);color:var(--paper);padding:40px 0 0}
+.hero .eyebrow{color:#F2A65A;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:14px;margin:0 0 10px}
+.hero h1{font-size:clamp(30px,5vw,48px);color:var(--paper)}
+.hero p.sub{color:#C9D3E3;max-width:760px;margin:0 0 24px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:0;color:#C9D3E3;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:700}
+nav.tabs button[aria-selected="true"]{background:var(--paper);color:var(--navy)}
+nav.tabs button:hover:not([aria-selected="true"]){background:var(--navy2);color:#fff}
+.progress-pill{display:inline-block;background:var(--navy2);color:#F2A65A;border-radius:99px;padding:4px 14px;font-size:14px;font-weight:700;margin-bottom:18px}
+
+main{padding:32px 0 60px}
+section.panel{display:none}
+section.panel.active{display:block;animation:fade .3s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.lead{color:var(--muted);max-width:820px}
+
+/* cards & accordions */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{font-size:20px}
+details.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+details.topic summary{list-style:none;padding:18px 22px;font-family:'Domine',Georgia,serif;font-weight:700;font-size:19px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.topic summary::-webkit-details-marker{display:none}
+details.topic summary::after{content:'+';font-size:26px;color:var(--orange);font-family:'Nunito Sans',sans-serif}
+details.topic[open] summary::after{content:'−'}
+details.topic .body{padding:0 22px 20px;border-top:1px solid var(--line)}
+.def{background:#FBEFE3;border-left:5px solid var(--orange);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.thm{background:var(--bluebg);border-left:5px solid var(--navy);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.def b.k,.thm b.k{color:var(--rust)}
+.thm b.k{color:var(--navy)}
+.formula{font-family:'Domine',Georgia,serif;font-size:20px;text-align:center;margin:12px 0}
+.check-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;color:var(--muted)}
+.check-row input{width:18px;height:18px;accent-color:var(--orange)}
+.mini{display:block;margin:10px auto;max-width:100%}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rust);background:#F8E6D6;border-radius:99px;padding:2px 10px;margin-right:6px}
+
+/* buttons, inputs */
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700}
+.btn:hover{background:var(--navy2)}
+.btn.alt{background:var(--sand);color:var(--navy)}
+.btn.alt:hover{background:#DCD8CC}
+.btn.orange{background:var(--orange);color:var(--navy)}
+.btn[aria-pressed="true"]{background:var(--orange);color:var(--navy)}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+label.f{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.result{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600;display:none}
+.result.show{display:block}
+.result.ok{background:var(--goodbg);color:var(--good)}
+.result.no{background:var(--badbg);color:var(--bad)}
+.result.info{background:var(--bluebg);color:var(--navy)}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.canvas-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+#lab{display:block;width:100%;height:auto;touch-action:none;background-image:radial-gradient(#E4E0D4 1px,transparent 1px);background-size:24px 24px}
+#lab .v circle{fill:var(--orange);stroke:var(--navy);stroke-width:2.5}
+#lab .v.sel circle{fill:#FFD9B5;stroke:var(--rust);stroke-width:4}
+#lab .v text{font-weight:700;font-size:14px;fill:var(--navy);pointer-events:none;text-anchor:middle;dominant-baseline:central}
+#lab .e{stroke:var(--navy);stroke-width:3;fill:none}
+#lab .e.hl{stroke:var(--orange);stroke-width:5}
+#lab .hit{stroke:transparent;stroke-width:16;fill:none}
+#lab.mode-delete .hit:hover+.e,#lab.mode-delete .v:hover circle{stroke:var(--bad)}
+.hint{font-size:14px;color:var(--muted);padding:8px 14px;border-top:1px solid var(--line);background:#FBFAF7}
+.stats{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stats h3{font-size:18px}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.stat span:last-child{font-weight:700;text-align:right}
+.yes{color:var(--good)} .no{color:var(--bad)}
+.deglist{font-size:14px;color:var(--muted);margin-top:8px;word-break:break-word}
+
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+.q .qn{font-size:13px;font-weight:700;color:var(--rust);text-transform:uppercase;letter-spacing:.08em}
+.q p.qt{font-weight:700;margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#FBFAF7;border:2px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--orange)}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.explain{margin-top:10px;font-size:15px;color:var(--muted);display:none}
+.explain.show{display:block}
+.scorebar{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.meter{height:10px;background:var(--sand);border-radius:99px;flex:1;min-width:160px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+
+/* flashcards */
+.flash-area{display:flex;flex-direction:column;align-items:center;gap:16px}
+.flash{width:min(640px,100%);height:300px;perspective:1200px;cursor:pointer}
+.flash-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.front{background:var(--navy);color:var(--paper)}
+.front h3{font-size:30px;color:var(--paper)}
+.front small{color:#F2A65A;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.back{background:var(--card);border:2px solid var(--orange);transform:rotateY(180deg);font-size:19px}
+.counter{font-weight:700;color:var(--muted)}
+
+footer{background:var(--navy);color:#C9D3E3;padding:26px 0;font-size:14px}
+footer a{color:#F2A65A}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">GAMAT401 · Graph Theory for Computing · Module 1</p>
+    <h1>Introduction to Graphs</h1>
+    <p class="sub">Learn the language of vertices and edges, build your own graphs, check your understanding with instant feedback, and revise with flashcards.</p>
+    <span class="progress-pill" id="progressPill">Topics completed: 0 / 9</span>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-tab="learn">📖 Learn</button>
+      <button role="tab" aria-selected="false" data-tab="lab">🧪 Graph Lab</button>
+      <button role="tab" aria-selected="false" data-tab="tools">🧮 Calculators</button>
+      <button role="tab" aria-selected="false" data-tab="quiz">✅ Quiz</button>
+      <button role="tab" aria-selected="false" data-tab="cards">🃏 Flashcards</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===================== LEARN ===================== -->
+<section class="panel active" id="learn" role="tabpanel">
+  <h2>Module 1 in nine topics</h2>
+  <p class="lead">Open each topic, read the definitions and examples, then tick “I understand this” to track your progress. Try every idea in the <a href="#" data-goto="lab">Graph Lab</a>.</p>
+
+  <details class="topic" data-topic="1"><summary>1. What is a graph?</summary><div class="body">
+    <div class="def"><b class="k">Definition.</b> A <b>graph</b> G = (V, E) consists of a non-empty set V = {v₁, v₂, …} of <b>vertices</b> and a set E = {e₁, e₂, …} of <b>edges</b>, where each edge is identified with an unordered pair (vᵢ, vⱼ) of vertices called its <b>end vertices</b>.</div>
+    <p>We draw vertices as points and edges as lines. The shape and length of the lines do not matter: only <i>which</i> vertices are joined.</p>
+    <svg class="mini" width="300" height="200" viewBox="0 0 300 200" aria-label="Graph with five vertices and six edges">
+      <g stroke="#14213D" stroke-width="3"><line x1="50" y1="40" x2="250" y2="40"/><line x1="250" y1="40" x2="250" y2="160"/><line x1="250" y1="160" x2="50" y2="160"/><line x1="50" y1="160" x2="50" y2="40"/><line x1="50" y1="40" x2="150" y2="100"/><line x1="150" y1="100" x2="250" y2="160"/></g>
+      <g fill="#E07A2E" stroke="#14213D" stroke-width="2"><circle cx="50" cy="40" r="10"/><circle cx="250" cy="40" r="10"/><circle cx="250" cy="160" r="10"/><circle cx="50" cy="160" r="10"/><circle cx="150" cy="100" r="10"/></g>
+      <g font-size="14" font-weight="700" fill="#14213D"><text x="22" y="30">v1</text><text x="262" y="30">v2</text><text x="262" y="184">v3</text><text x="22" y="184">v4</text><text x="140" y="84">v5</text></g>
+    </svg>
+    <p><span class="tag">Applications</span> Königsberg bridges (Euler, 1736) · the utilities problem (K₃,₃) · electrical networks (Kirchhoff) · the seating problem · computer networks, social networks, chemistry, transport.</p>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="2"><summary>2. Self-loops, parallel edges and simple graphs</summary><div class="body">
+    <div class="def"><b class="k">Self-loop.</b> An edge whose two end vertices are the same vertex.</div>
+    <div class="def"><b class="k">Parallel edges.</b> Two or more edges with the same pair of end vertices.</div>
+    <div class="def"><b class="k">Simple graph.</b> A graph with no self-loops and no parallel edges. A graph with loops or parallel edges is called a general graph or multigraph.</div>
+    <p>The Königsberg graph has parallel edges, so it is <b>not</b> simple. Load it in the Graph Lab and look at the “Simple?” line.</p>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="3"><summary>3. Finite and infinite graphs; order and size</summary><div class="body">
+    <div class="def"><b class="k">Finite graph.</b> A graph with a finite number of vertices and edges; otherwise it is <b>infinite</b> (e.g. the integer lattice).</div>
+    <div class="def"><b class="k">Order and size.</b> The order is the number of vertices n; the size is the number of edges m. Such a graph is an (n, m)-graph.</div>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="4"><summary>4. Incidence, adjacency and degree</summary><div class="body">
+    <div class="def"><b class="k">Incident.</b> A vertex and an edge are incident if the vertex is an end vertex of the edge. Two vertices are <b>adjacent</b> if an edge joins them; two non-parallel edges are adjacent if they share a vertex.</div>
+    <div class="def"><b class="k">Degree.</b> d(v) is the number of edges incident on v, with each self-loop counted <b>twice</b>.</div>
+    <p class="formula">Σ d(vᵢ) = 2e &nbsp; (handshaking lemma)</p>
+    <div class="thm"><b class="k">Theorem.</b> The number of vertices of odd degree in any graph is even.</div>
+    <div class="thm"><b class="k">Theorem.</b> Every simple graph with at least two vertices has two vertices of the same degree.</div>
+    <div class="thm"><b class="k">Theorem.</b> A simple graph on n vertices has at most n(n − 1)/2 edges.</div>
+    <p><span class="tag">Example</span> 25 telephones each connected to exactly 7 others? Then 25 × 7 = 175 = 2e, which is odd. Impossible.</p>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="5"><summary>5. Complete, regular, labelled and bipartite graphs</summary><div class="body">
+    <div class="def"><b class="k">Complete graph Kₙ.</b> Every pair of distinct vertices is joined by exactly one edge. Each vertex has degree n − 1; there are n(n − 1)/2 edges.</div>
+    <div class="def"><b class="k">Regular graph.</b> All vertices have the same degree k (a k-regular graph has nk/2 edges).</div>
+    <div class="def"><b class="k">Labelled graph.</b> Weights or labels are attached to vertices and/or edges.</div>
+    <div class="def"><b class="k">Bipartite graph.</b> V splits into non-empty sets X and Y so that every edge joins X to Y. In the <b>complete bipartite graph</b> Kᵣ,ₛ every vertex of X (|X| = r) is joined to every vertex of Y (|Y| = s); it has rs edges.</div>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="6"><summary>6. Isolated vertex, pendant vertex and null graph</summary><div class="body">
+    <div class="def"><b class="k">Isolated vertex.</b> A vertex of degree 0.</div>
+    <div class="def"><b class="k">Pendant vertex.</b> A vertex of degree 1 (also called an end vertex); its edge is a pendant edge.</div>
+    <div class="def"><b class="k">Null graph Nₙ.</b> A graph with no edges; every vertex is isolated. A graph with one vertex is a <b>trivial graph</b>.</div>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="7"><summary>7. Isomorphism</summary><div class="body">
+    <div class="def"><b class="k">Isomorphic graphs.</b> G and G′ are isomorphic if there is a one-to-one correspondence between their vertices and between their edges that preserves incidence.</div>
+    <p>Isomorphic graphs must have the same number of vertices, the same number of edges and the same degree sequence. These conditions are <b>necessary but not sufficient</b>.</p>
+    <svg class="mini" width="420" height="170" viewBox="0 0 420 170" aria-label="A pentagon and a pentagram, which are isomorphic">
+      <g stroke="#14213D" stroke-width="3" fill="none"><polygon points="100,20 167,69 141,148 59,148 33,69"/><polyline points="320,20 361,148 253,69 387,69 279,148 320,20"/></g>
+      <g fill="#E07A2E" stroke="#14213D" stroke-width="2"><circle cx="100" cy="20" r="9"/><circle cx="167" cy="69" r="9"/><circle cx="141" cy="148" r="9"/><circle cx="59" cy="148" r="9"/><circle cx="33" cy="69" r="9"/><circle cx="320" cy="20" r="9"/><circle cx="387" cy="69" r="9"/><circle cx="361" cy="148" r="9"/><circle cx="279" cy="148" r="9"/><circle cx="253" cy="69" r="9"/></g>
+    </svg>
+    <p style="text-align:center;color:var(--muted);font-size:15px">A pentagon and a pentagram are isomorphic: both are circuits of length 5.</p>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="8"><summary>8. Subgraphs, walks, paths and circuits</summary><div class="body">
+    <div class="def"><b class="k">Subgraph.</b> S ⊆ G if every vertex and edge of S is in G, with the same end vertices. Subgraphs with no common edge are <b>edge-disjoint</b>; with no common vertex, <b>vertex-disjoint</b>.</div>
+    <div class="def"><b class="k">Walk.</b> An alternating sequence of vertices and edges, starting and ending with vertices, in which <b>no edge appears more than once</b> (vertices may repeat). It is <b>closed</b> if it starts and ends at the same vertex, otherwise <b>open</b>.</div>
+    <div class="def"><b class="k">Path.</b> An open walk in which no vertex is repeated. Its length is its number of edges.</div>
+    <div class="def"><b class="k">Circuit.</b> A closed walk in which no vertex except the first (= last) is repeated. Every vertex of a circuit has degree 2 in it.</div>
+    <p><span class="tag">Try it</span> The Graph Lab has a walk checker: type a sequence of vertices and it tells you whether it is a walk, path or circuit.</p>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+
+  <details class="topic" data-topic="9"><summary>9. Connected graphs and components</summary><div class="body">
+    <div class="def"><b class="k">Connected graph.</b> There is at least one path between every pair of vertices. Otherwise the graph is <b>disconnected</b>, and its maximal connected subgraphs are its <b>components</b>.</div>
+    <div class="thm"><b class="k">Theorem.</b> G is disconnected if and only if V can be partitioned into non-empty V₁, V₂ with no edge between V₁ and V₂.</div>
+    <div class="thm"><b class="k">Theorem.</b> If a graph has exactly two vertices of odd degree, there is a path joining them.</div>
+    <div class="thm"><b class="k">Theorem.</b> A simple graph with n vertices and k components has at most (n − k)(n − k + 1)/2 edges.</div>
+    <label class="check-row"><input type="checkbox"> I understand this</label>
+  </div></details>
+</section>
+
+<!-- ===================== LAB ===================== -->
+<section class="panel" id="lab-panel" role="tabpanel">
+  <h2>Graph Lab</h2>
+  <p class="lead">Draw any graph and watch its properties update live: degrees, the handshaking lemma, components, and whether it is simple, complete, regular or bipartite.</p>
+  <div class="lab">
+    <div>
+      <div class="toolbar" role="toolbar" aria-label="Drawing tools">
+        <button class="btn" data-mode="vertex" aria-pressed="true">＋ Vertex</button>
+        <button class="btn" data-mode="edge" aria-pressed="false">／ Edge</button>
+        <button class="btn" data-mode="move" aria-pressed="false">✥ Move</button>
+        <button class="btn" data-mode="delete" aria-pressed="false">✕ Delete</button>
+        <select id="preset" aria-label="Load an example graph">
+          <option value="">Load example…</option>
+          <option value="kon">Königsberg bridges</option>
+          <option value="k5">Complete graph K5</option>
+          <option value="k33">Utilities graph K3,3</option>
+          <option value="c5">Circuit C5</option>
+          <option value="pet">3-regular (prism)</option>
+          <option value="disc">Disconnected (3 components)</option>
+          <option value="special">Isolated & pendant vertices</option>
+        </select>
+        <button class="btn alt" id="clearBtn">Clear</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="lab" class="mode-vertex" viewBox="0 0 800 500" aria-label="Graph drawing area"></svg>
+        <div class="hint" id="hint">Click anywhere on the grid to add a vertex.</div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3>Walk, path or circuit?</h3>
+        <p style="margin-top:0;color:var(--muted);font-size:15px">Type a sequence of vertex numbers from your graph, for example <code>1 2 3 1</code>. The edges used are highlighted.</p>
+        <div class="row"><input type="text" id="walkIn" placeholder="1 2 3 4" style="flex:1"><button class="btn" id="walkBtn">Check</button></div>
+        <div class="result" id="walkOut" role="status"></div>
+      </div>
+    </div>
+
+    <aside class="stats" aria-live="polite">
+      <h3>Properties</h3>
+      <div class="stat"><span>Order (vertices) n</span><span id="sN">0</span></div>
+      <div class="stat"><span>Size (edges) e</span><span id="sE">0</span></div>
+      <div class="stat"><span>Sum of degrees</span><span id="sSum">0</span></div>
+      <div class="stat"><span>Handshaking: Σd = 2e?</span><span id="sHand">–</span></div>
+      <div class="stat"><span>Odd-degree vertices</span><span id="sOdd">0</span></div>
+      <div class="stat"><span>Self-loops</span><span id="sLoop">0</span></div>
+      <div class="stat"><span>Parallel edge pairs</span><span id="sPar">0</span></div>
+      <div class="stat"><span>Simple?</span><span id="sSimple">–</span></div>
+      <div class="stat"><span>Complete?</span><span id="sComplete">–</span></div>
+      <div class="stat"><span>Regular?</span><span id="sRegular">–</span></div>
+      <div class="stat"><span>Bipartite?</span><span id="sBip">–</span></div>
+      <div class="stat"><span>Isolated vertices</span><span id="sIso">–</span></div>
+      <div class="stat"><span>Pendant vertices</span><span id="sPend">–</span></div>
+      <div class="stat"><span>Components</span><span id="sComp">0</span></div>
+      <div class="stat"><span>Connected?</span><span id="sConn">–</span></div>
+      <div class="stat"><span>Max edges if simple, n(n−1)/2</span><span id="sMax">0</span></div>
+      <div class="deglist"><b>Degrees:</b> <span id="sDeg">–</span></div>
+      <div class="deglist"><b>Degree sequence:</b> <span id="sSeq">–</span></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== TOOLS ===================== -->
+<section class="panel" id="tools" role="tabpanel">
+  <h2>Calculators</h2>
+  <p class="lead">Check your answers to numerical problems. Each tool shows the reasoning, not just the answer.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Is this degree sequence graphical?</h3>
+      <p style="color:var(--muted);font-size:15px;margin-top:0">Enter degrees separated by commas or spaces. The checker tests the handshaking lemma and then the Havel–Hakimi method for a simple graph.</p>
+      <label class="f" for="seqIn">Degree sequence</label>
+      <div class="row"><input type="text" id="seqIn" value="2, 2, 3, 4, 5, 5" style="flex:1"><button class="btn" id="seqBtn">Check</button></div>
+      <div class="result" id="seqOut" role="status"></div>
+    </div>
+    <div class="card">
+      <h3>Maximum edges with k components</h3>
+      <p style="color:var(--muted);font-size:15px;margin-top:0">A simple graph with n vertices and k components has at most (n − k)(n − k + 1)/2 edges.</p>
+      <div class="row">
+        <div><label class="f" for="mkN">n (vertices)</label><input type="number" id="mkN" value="12" min="1" style="width:120px"></div>
+        <div><label class="f" for="mkK">k (components)</label><input type="number" id="mkK" value="5" min="1" style="width:120px"></div>
+        <button class="btn" id="mkBtn" style="align-self:flex-end">Compute</button>
+      </div>
+      <div class="result" id="mkOut" role="status"></div>
+    </div>
+    <div class="card">
+      <h3>Edges of special graphs</h3>
+      <label class="f" for="spType">Graph</label>
+      <select id="spType" style="width:100%">
+        <option value="kn">Complete graph Kₙ</option>
+        <option value="krs">Complete bipartite Kᵣ,ₛ</option>
+        <option value="reg">k-regular graph on n vertices</option>
+      </select>
+      <div class="row" style="margin-top:6px">
+        <div><label class="f" for="spA" id="spAl">n</label><input type="number" id="spA" value="6" min="1" style="width:110px"></div>
+        <div id="spBwrap" style="display:none"><label class="f" for="spB" id="spBl">s</label><input type="number" id="spB" value="3" min="0" style="width:110px"></div>
+        <button class="btn" id="spBtn" style="align-self:flex-end">Compute</button>
+      </div>
+      <div class="result" id="spOut" role="status"></div>
+    </div>
+    <div class="card">
+      <h3>Handshaking problems</h3>
+      <p style="color:var(--muted);font-size:15px;margin-top:0">“n objects, each connected to exactly d others: is it possible?”</p>
+      <div class="row">
+        <div><label class="f" for="hsN">n (objects)</label><input type="number" id="hsN" value="25" min="1" style="width:110px"></div>
+        <div><label class="f" for="hsD">d (connections each)</label><input type="number" id="hsD" value="7" min="0" style="width:110px"></div>
+        <button class="btn" id="hsBtn" style="align-self:flex-end">Check</button>
+      </div>
+      <div class="result" id="hsOut" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== QUIZ ===================== -->
+<section class="panel" id="quiz" role="tabpanel">
+  <h2>Self-assessment quiz</h2>
+  <div class="scorebar">
+    <span><b id="score">0</b> correct out of <b id="answered">0</b> answered · <span id="totalQ"></span> questions</span>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <span id="best" style="color:var(--muted);font-size:15px"></span>
+    <button class="btn alt" id="resetQuiz">Restart quiz</button>
+  </div>
+  <div id="quizList"></div>
+</section>
+
+<!-- ===================== FLASHCARDS ===================== -->
+<section class="panel" id="cards" role="tabpanel">
+  <h2>Flashcards</h2>
+  <p class="lead">Say the definition aloud, then click the card (or press Space) to check. Use the arrow keys to move between cards.</p>
+  <div class="flash-area">
+    <div class="flash" id="flash" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+      <div class="flash-inner">
+        <div class="face front"><small>Define</small><h3 id="fFront"></h3></div>
+        <div class="face back"><p id="fBack"></p></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="fPrev">← Previous</button>
+      <span class="counter" id="fCount"></span>
+      <button class="btn alt" id="fNext">Next →</button>
+      <button class="btn orange" id="fShuffle">Shuffle</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">GAMAT401 Graph Theory for Computing · Module 1 · Based on Narsingh Deo, <i>Graph Theory with Applications to Engineering and Computer Science</i>, sections 1.1–1.5, 2.1, 2.2, 2.4, 2.5.</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+/* ---------- storage (optional, per browser) ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('gt-m1-'+k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('gt-m1-'+k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ---------- tabs ---------- */
+const tabs = document.querySelectorAll('nav.tabs button');
+const panelId = t => t === 'lab' ? 'lab-panel' : t;
+function showTab(t){
+  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+  document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === panelId(t)));
+  if (t === 'lab') render();
+}
+tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showTab(a.dataset.goto); window.scrollTo({top:0}); }));
+
+/* ---------- topic progress ---------- */
+const done = new Set(store.get('topics', []));
+const topics = document.querySelectorAll('details.topic');
+function updatePill(){ document.getElementById('progressPill').textContent = `Topics completed: ${done.size} / ${topics.length}`; }
+topics.forEach(d => {
+  const cb = d.querySelector('input[type=checkbox]');
+  cb.checked = done.has(d.dataset.topic);
+  cb.addEventListener('change', () => { cb.checked ? done.add(d.dataset.topic) : done.delete(d.dataset.topic); store.set('topics', [...done]); updatePill(); });
+});
+updatePill();
+
+/* =====================================================
+   GRAPH LAB
+   ===================================================== */
+const svg = document.getElementById('lab');
+const NS = 'http://www.w3.org/2000/svg';
+let V = [];   // {id, x, y}
+let E = [];   // {id, u, v}
+let nextV = 1, nextE = 1, mode = 'vertex', selected = null, dragging = null, highlight = new Set();
+const hintText = {
+  vertex: 'Click anywhere on the grid to add a vertex.',
+  edge: 'Click a vertex, then another vertex to join them. Click the same vertex twice for a self-loop. Click again between the same pair for a parallel edge.',
+  move: 'Drag vertices to rearrange the drawing. The graph itself does not change.',
+  delete: 'Click a vertex or an edge to delete it. Deleting a vertex deletes its edges too.'
+};
+function setMode(m){
+  mode = m; selected = null;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'));
+  svg.setAttribute('class', 'mode-' + m);
+  document.getElementById('hint').textContent = hintText[m];
+  render();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+function pt(evt){
+  const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY;
+  const q = p.matrixTransform(svg.getScreenCTM().inverse());
+  return { x: Math.max(20, Math.min(780, q.x)), y: Math.max(20, Math.min(480, q.y)) };
+}
+const vById = id => V.find(v => v.id === id);
+const key = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+
+function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+
+function edgePath(e, idx, total){
+  const a = vById(e.u), b = vById(e.v);
+  if (e.u === e.v){
+    const s = 34 + idx * 14;
+    return `M ${a.x} ${a.y} C ${a.x - s} ${a.y - s*1.7}, ${a.x + s} ${a.y - s*1.7}, ${a.x} ${a.y}`;
+  }
+  const off = (idx - (total - 1) / 2) * 34;
+  if (off === 0) return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+  const sign = a.id < b.id ? 1 : -1;
+  const cx = mx - dy / L * off * 2 * sign, cy = my + dx / L * off * 2 * sign;
+  return `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
+}
+
+function render(){
+  svg.innerHTML = '';
+  const groups = {};
+  E.forEach(e => { const k = key(e.u, e.v); (groups[k] = groups[k] || []).push(e); });
+  const gE = el('g', {}, svg);
+  Object.values(groups).forEach(list => list.forEach((e, i) => {
+    const d = edgePath(e, i, list.length);
+    const hit = el('path', { d, class: 'hit' }, gE);
+    el('path', { d, class: 'e' + (highlight.has(e.id) ? ' hl' : '') }, gE);
+    hit.addEventListener('click', ev => { if (mode === 'delete'){ ev.stopPropagation(); E = E.filter(x => x.id !== e.id); highlight.clear(); render(); } });
+  }));
+  V.forEach(v => {
+    const g = el('g', { class: 'v' + (selected === v.id ? ' sel' : ''), transform: `translate(${v.x},${v.y})`, tabindex: 0, role: 'img', 'aria-label': 'vertex ' + v.id }, svg);
+    el('circle', { r: 16 }, g);
+    const t = el('text', {}, g); t.textContent = v.id;
+    g.addEventListener('pointerdown', ev => onVertexDown(ev, v));
+  });
+  stats();
+}
+
+function onVertexDown(ev, v){
+  ev.stopPropagation();
+  if (mode === 'move'){ dragging = v.id; svg.setPointerCapture(ev.pointerId); return; }
+  if (mode === 'delete'){ V = V.filter(x => x.id !== v.id); E = E.filter(e => e.u !== v.id && e.v !== v.id); highlight.clear(); render(); return; }
+  if (mode === 'edge'){
+    if (selected === null){ selected = v.id; render(); }
+    else { E.push({ id: nextE++, u: selected, v: v.id }); selected = null; highlight.clear(); render(); }
+    return;
+  }
+  if (mode === 'vertex'){ setMode('edge'); selected = v.id; render(); }
+}
+svg.addEventListener('pointerdown', ev => {
+  if (mode === 'vertex'){ const p = pt(ev); V.push({ id: nextV++, x: p.x, y: p.y }); highlight.clear(); render(); }
+  else if (mode === 'edge' && selected !== null){ selected = null; render(); }
+});
+svg.addEventListener('pointermove', ev => {
+  if (dragging === null) return;
+  const v = vById(dragging); const p = pt(ev); v.x = p.x; v.y = p.y; render();
+});
+['pointerup', 'pointercancel'].forEach(t => svg.addEventListener(t, () => { dragging = null; }));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && selected !== null){ selected = null; render(); } });
+
+document.getElementById('clearBtn').addEventListener('click', () => { V = []; E = []; nextV = 1; nextE = 1; selected = null; highlight.clear(); document.getElementById('walkOut').className = 'result'; render(); });
+
+/* presets */
+function load(vs, es){
+  V = vs.map((p, i) => ({ id: i + 1, x: p[0], y: p[1] }));
+  E = es.map((p, i) => ({ id: i + 1, u: p[0], v: p[1] }));
+  nextV = V.length + 1; nextE = E.length + 1; selected = null; highlight.clear(); render();
+}
+function ring(n, cx, cy, r, start){ const out = []; for (let i = 0; i < n; i++){ const a = (start || -Math.PI/2) + 2*Math.PI*i/n; out.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]); } return out; }
+const presets = {
+  kon: () => load([[300,90],[300,410],[300,250],[560,250]], [[1,3],[1,3],[3,2],[3,2],[1,4],[3,4],[2,4]]),
+  k5: () => { const vs = ring(5,400,250,170), es = []; for (let i=1;i<=5;i++) for (let j=i+1;j<=5;j++) es.push([i,j]); load(vs, es); },
+  k33: () => { const vs = [[220,110],[400,110],[580,110],[220,390],[400,390],[580,390]], es=[]; for (let i=1;i<=3;i++) for (let j=4;j<=6;j++) es.push([i,j]); load(vs, es); },
+  c5: () => load(ring(5,400,250,170), [[1,2],[2,3],[3,4],[4,5],[5,1]]),
+  pet: () => load(ring(6,400,250,180), [[1,2],[2,3],[3,4],[4,5],[5,6],[6,1],[1,4],[2,5],[3,6]]),
+  disc: () => load([[120,140],[280,140],[200,300],[400,120],[560,120],[560,300],[400,300],[660,180],[740,360]], [[1,2],[2,3],[3,1],[4,5],[5,6],[6,7],[4,6],[8,9]]),
+  special: () => load([[160,130],[400,130],[280,330],[620,180],[480,420]], [[1,2],[2,3],[3,1],[3,5]])
+};
+document.getElementById('preset').addEventListener('change', e => { if (presets[e.target.value]) presets[e.target.value](); e.target.value = ''; });
+
+/* analysis */
+function analyse(){
+  const deg = {}; V.forEach(v => deg[v.id] = 0);
+  let loops = 0; const mult = {};
+  E.forEach(e => { if (e.u === e.v){ deg[e.u] += 2; loops++; } else { deg[e.u]++; deg[e.v]++; } const k = key(e.u, e.v); mult[k] = (mult[k] || 0) + 1; });
+  let parallel = 0; Object.keys(mult).forEach(k => { const [a, b] = k.split('-'); if (a !== b && mult[k] > 1) parallel += mult[k] - 1; });
+  // adjacency
+  const adj = {}; V.forEach(v => adj[v.id] = new Set());
+  E.forEach(e => { if (e.u !== e.v){ adj[e.u].add(e.v); adj[e.v].add(e.u); } });
+  // components
+  const seen = new Set(); let comps = 0;
+  V.forEach(v => { if (seen.has(v.id)) return; comps++; const st = [v.id]; seen.add(v.id); while (st.length){ const x = st.pop(); adj[x].forEach(y => { if (!seen.has(y)){ seen.add(y); st.push(y); } }); } });
+  // bipartite
+  let bip = loops === 0; const col = {};
+  if (bip) for (const v of V){ if (col[v.id] !== undefined) continue; col[v.id] = 0; const q = [v.id]; while (q.length && bip){ const x = q.shift(); adj[x].forEach(y => { if (col[y] === undefined){ col[y] = 1 - col[x]; q.push(y); } else if (col[y] === col[x]) bip = false; }); } }
+  return { deg, loops, parallel, comps, bip, adj, mult };
+}
+function yn(id, val, extra){ const s = document.getElementById(id); s.textContent = (val ? 'Yes' : 'No') + (extra ? ' ' + extra : ''); s.className = val ? 'yes' : 'no'; }
+function stats(){
+  const n = V.length, e = E.length, a = analyse();
+  const degs = V.map(v => a.deg[v.id]);
+  const sum = degs.reduce((s, x) => s + x, 0);
+  const odd = degs.filter(d => d % 2).length;
+  const simple = a.loops === 0 && a.parallel === 0;
+  const set = (id, t) => { const s = document.getElementById(id); s.textContent = t; s.className = ''; };
+  set('sN', n); set('sE', e); set('sSum', sum);
+  if (n === 0){ ['sHand','sSimple','sComplete','sRegular','sBip','sConn'].forEach(id => set(id, '–')); set('sIso','–'); set('sPend','–'); set('sOdd',0); set('sLoop',0); set('sPar',0); set('sComp',0); set('sMax',0); set('sDeg','–'); set('sSeq','–'); return; }
+  yn('sHand', sum === 2 * e, `(${sum} = 2 × ${e})`);
+  set('sOdd', odd + (odd % 2 === 0 ? ' (even ✓)' : ''));
+  set('sLoop', a.loops); set('sPar', a.parallel);
+  yn('sSimple', simple);
+  yn('sComplete', simple && e === n * (n - 1) / 2, simple && e === n*(n-1)/2 ? `(K${n})` : '');
+  const reg = degs.every(d => d === degs[0]);
+  yn('sRegular', reg, reg ? `(${degs[0]}-regular)` : '');
+  yn('sBip', a.bip && n > 1 && e > 0);
+  const iso = V.filter(v => a.deg[v.id] === 0).map(v => v.id), pend = V.filter(v => a.deg[v.id] === 1).map(v => v.id);
+  set('sIso', iso.length ? iso.join(', ') : 'none'); set('sPend', pend.length ? pend.join(', ') : 'none');
+  set('sComp', a.comps); yn('sConn', a.comps === 1);
+  set('sMax', n * (n - 1) / 2);
+  set('sDeg', V.map(v => `d(${v.id}) = ${a.deg[v.id]}`).join(', '));
+  set('sSeq', [...degs].sort((x, y) => y - x).join(', '));
+}
+
+/* walk checker */
+document.getElementById('walkBtn').addEventListener('click', checkWalk);
+document.getElementById('walkIn').addEventListener('keydown', e => { if (e.key === 'Enter') checkWalk(); });
+function out(id, cls, html){ const o = document.getElementById(id); o.className = 'result show ' + cls; o.innerHTML = html; }
+function checkWalk(){
+  highlight.clear();
+  const seq = document.getElementById('walkIn').value.trim().split(/[\s,\-–>]+/).filter(Boolean).map(Number);
+  if (!V.length){ out('walkOut', 'no', 'Draw a graph first, or load an example.'); return; }
+  if (seq.length < 2 || seq.some(x => !Number.isInteger(x))){ out('walkOut', 'no', 'Enter at least two vertex numbers, separated by spaces.'); render(); return; }
+  const missing = seq.filter(x => !vById(x));
+  if (missing.length){ out('walkOut', 'no', `Vertex ${missing[0]} is not in the graph.`); render(); return; }
+  const used = new Set();
+  for (let i = 0; i < seq.length - 1; i++){
+    const a = seq[i], b = seq[i + 1];
+    const cand = E.filter(e => (e.u === a && e.v === b) || (e.u === b && e.v === a));
+    if (!cand.length){ render(); out('walkOut', 'no', `Not a walk: vertices ${a} and ${b} are not adjacent.`); return; }
+    const free = cand.find(e => !used.has(e.id));
+    if (!free){ cand.forEach(e => highlight.add(e.id)); render(); out('walkOut', 'no', `Not a walk: the edge between ${a} and ${b} would be used twice. In a walk no edge may be repeated.`); return; }
+    used.add(free.id);
+  }
+  used.forEach(id => highlight.add(id));
+  render();
+  const len = seq.length - 1, closed = seq[0] === seq[seq.length - 1];
+  const inner = closed ? seq.slice(0, -1) : seq;
+  const distinct = new Set(inner).size === inner.length;
+  let verdict;
+  if (!closed && distinct) verdict = `<b>Path</b> of length ${len}: an open walk with no repeated vertex.`;
+  else if (!closed) verdict = `<b>Open walk</b> of length ${len}, but not a path, because a vertex is repeated.`;
+  else if (distinct) verdict = `<b>Circuit</b> of length ${len}: a closed walk with no repeated vertex except the first and last.`;
+  else verdict = `<b>Closed walk</b> of length ${len}, but not a circuit, because a vertex other than the first is repeated.`;
+  out('walkOut', 'ok', verdict);
+}
+
+/* =====================================================
+   CALCULATORS
+   ===================================================== */
+document.getElementById('seqBtn').addEventListener('click', () => {
+  const raw = document.getElementById('seqIn').value.split(/[\s,]+/).filter(Boolean);
+  const d = raw.map(Number);
+  if (!d.length || d.some(x => !Number.isInteger(x) || x < 0)){ out('seqOut', 'no', 'Please enter non-negative whole numbers.'); return; }
+  const sum = d.reduce((s, x) => s + x, 0);
+  if (sum % 2){ out('seqOut', 'no', `Sum of degrees = ${sum}, which is odd. By the handshaking lemma Σd(v) = 2e is always even, so <b>no graph</b> has this degree sequence.`); return; }
+  const n = d.length;
+  if (Math.max(...d) > n - 1){ out('seqOut', 'no', `Sum = ${sum} is even, so a graph with loops or parallel edges exists with e = ${sum/2}. But a degree of ${Math.max(...d)} needs more than ${n - 1} other vertices, so <b>no simple graph</b> exists.`); return; }
+  // Havel–Hakimi
+  let s = [...d].sort((a, b) => b - a); const steps = [`(${s.join(', ')})`];
+  let ok = true;
+  while (s.length && s[0] > 0){
+    const k = s.shift();
+    if (k > s.length){ ok = false; break; }
+    for (let i = 0; i < k; i++){ s[i]--; if (s[i] < 0) ok = false; }
+    if (!ok) break;
+    s.sort((a, b) => b - a); steps.push(`(${s.join(', ')})`);
+  }
+  if (ok) out('seqOut', 'ok', `Sum = ${sum} is even, so e = ${sum/2}. Havel–Hakimi reduces the sequence to all zeros:<br>${steps.join(' → ')}<br>So a <b>simple graph exists</b> (the sequence is graphical).`);
+  else out('seqOut', 'no', `Sum = ${sum} is even, so a graph with loops or parallel edges exists with e = ${sum/2}. But Havel–Hakimi fails:<br>${steps.join(' → ')} → a negative degree.<br>So <b>no simple graph</b> exists.`);
+});
+
+document.getElementById('mkBtn').addEventListener('click', () => {
+  const n = +document.getElementById('mkN').value, k = +document.getElementById('mkK').value;
+  if (!(n >= 1 && k >= 1 && k <= n && Number.isInteger(n) && Number.isInteger(k))){ out('mkOut', 'no', 'Need whole numbers with 1 ≤ k ≤ n.'); return; }
+  const m = (n - k) * (n - k + 1) / 2;
+  out('mkOut', 'info', `(n − k)(n − k + 1)/2 = (${n} − ${k})(${n} − ${k} + 1)/2 = ${n-k} × ${n-k+1} / 2 = <b>${m}</b> edges.<br>This is attained by ${k - 1} isolated vertices and one complete graph K${n - k + 1}.`);
+});
+
+const spType = document.getElementById('spType');
+function spLabels(){
+  const t = spType.value;
+  document.getElementById('spAl').textContent = t === 'krs' ? 'r' : 'n';
+  document.getElementById('spBl').textContent = t === 'krs' ? 's' : 'k';
+  document.getElementById('spBwrap').style.display = t === 'kn' ? 'none' : 'block';
+}
+spType.addEventListener('change', spLabels);
+document.getElementById('spBtn').addEventListener('click', () => {
+  const t = spType.value, a = +document.getElementById('spA').value, b = +document.getElementById('spB').value;
+  if (!Number.isInteger(a) || a < 1 || (t !== 'kn' && (!Number.isInteger(b) || b < 0))){ out('spOut', 'no', 'Please enter whole numbers.'); return; }
+  if (t === 'kn') out('spOut', 'info', `K${a} has ${a} vertices, each of degree ${a - 1}, and n(n − 1)/2 = ${a}×${a-1}/2 = <b>${a*(a-1)/2}</b> edges.`);
+  else if (t === 'krs') out('spOut', 'info', `K${a},${b} has r + s = <b>${a + b}</b> vertices and rs = ${a}×${b} = <b>${a*b}</b> edges.`);
+  else {
+    if (b > a - 1) out('spOut', 'no', `A simple k-regular graph on ${a} vertices needs k ≤ n − 1 = ${a - 1}.`);
+    else if ((a * b) % 2) out('spOut', 'no', `nk = ${a}×${b} = ${a*b} is odd, but nk = 2e must be even. So <b>no ${b}-regular graph on ${a} vertices exists</b>.`);
+    else out('spOut', 'info', `e = nk/2 = ${a}×${b}/2 = <b>${a*b/2}</b> edges.`);
+  }
+});
+
+document.getElementById('hsBtn').addEventListener('click', () => {
+  const n = +document.getElementById('hsN').value, d = +document.getElementById('hsD').value;
+  if (!Number.isInteger(n) || !Number.isInteger(d) || n < 1 || d < 0){ out('hsOut', 'no', 'Please enter whole numbers.'); return; }
+  if (d > n - 1){ out('hsOut', 'no', `Each object can connect to at most ${n - 1} others, so this is impossible.`); return; }
+  if ((n * d) % 2) out('hsOut', 'no', `Σd = ${n} × ${d} = ${n*d} must equal 2e, but ${n*d} is odd (e would be ${n*d/2}). <b>Not possible.</b>`);
+  else out('hsOut', 'ok', `Σd = ${n} × ${d} = ${n*d} = 2e, so e = <b>${n*d/2}</b> connections. <b>Possible.</b>`);
+});
+
+/* =====================================================
+   QUIZ
+   ===================================================== */
+const Q = [
+  ['A graph has 12 edges. What is the sum of the degrees of its vertices?', ['12', '24', '6', 'It depends on the graph'], 1, 'By the handshaking lemma, Σd(v) = 2e = 2 × 12 = 24, for every graph.'],
+  ['How much does a self-loop contribute to the degree of its vertex?', ['0', '1', '2', 'It is not counted'], 2, 'A self-loop is incident on its vertex at both ends, so it is counted twice.'],
+  ['What is the maximum number of edges in a simple graph with 8 vertices?', ['56', '28', '64', '16'], 1, 'n(n − 1)/2 = 8 × 7 / 2 = 28, attained by K₈.'],
+  ['Which of these cannot be the degree sequence of any graph?', ['2, 2, 2, 2', '3, 3, 2, 2', '3, 3, 3, 3, 3', '4, 2, 2, 2, 2'], 2, 'The sum 15 is odd, but Σd(v) = 2e is even. Equivalently, it has five odd-degree vertices, an odd number.'],
+  ['How many edges does the complete bipartite graph K₃,₄ have?', ['7', '12', '21', '6'], 1, 'Every vertex of the 3-set is joined to every vertex of the 4-set: rs = 3 × 4 = 12.'],
+  ['A pendant vertex has degree', ['0', '1', '2', 'n − 1'], 1, 'Pendant (end) vertices have degree 1; isolated vertices have degree 0.'],
+  ['A null graph is a graph with', ['no vertices', 'no edges', 'exactly one vertex', 'no circuits'], 1, 'A null graph has edge set E = ∅, so all its vertices are isolated. A graph with one vertex is a trivial graph.'],
+  ['In a walk, which of the following is allowed?', ['Repeating an edge', 'Repeating a vertex', 'Both', 'Neither'], 1, 'In a walk no edge appears more than once, but vertices may repeat. A path allows neither.'],
+  ['In the subgraph formed by a path, the two terminal vertices have degree', ['0', '1', '2', 'Any degree'], 1, 'The terminal vertices of a path have degree one and the other vertices have degree two.'],
+  ['Every vertex of the square C₄ has degree 2. Which statement is true?', ['C₄ is regular and complete', 'C₄ is regular but not complete', 'C₄ is complete but not regular', 'C₄ is neither'], 1, 'All degrees equal 2, so C₄ is 2-regular. K₄ would need degree 3 at each vertex.'],
+  ['A simple graph has 10 vertices and 3 components. At most how many edges can it have?', ['45', '36', '28', '21'], 2, '(n − k)(n − k + 1)/2 = 7 × 8 / 2 = 28.'],
+  ['Two graphs are isomorphic. Which property must they share?', ['The same drawing', 'The same vertex names', 'The same degree sequence', 'The same edge lengths'], 2, 'Isomorphism preserves incidence, so vertex and edge counts and the degree sequence must match. Drawings and names can differ.'],
+  ['A graph has exactly two vertices of odd degree, u and v. Then', ['u and v are adjacent', 'there is a path between u and v', 'the graph is connected', 'the graph is simple'], 1, 'Each component has an even number of odd vertices, so u and v lie in the same component and are joined by a path.'],
+  ['Why is there no walk crossing each Königsberg bridge exactly once and returning?', ['There are too many bridges', 'All four land areas have odd degree', 'The graph is disconnected', 'The graph has a self-loop'], 1, 'A closed walk using every edge once needs every vertex to have even degree. In the Königsberg graph the degrees are 5, 3, 3, 3.'],
+  ['How many non-isomorphic simple graphs are there on 3 vertices?', ['3', '4', '6', '8'], 1, 'One each with 0, 1, 2 and 3 edges.'],
+  ['A 3-regular graph on n vertices exists only if', ['n is odd', 'n is even', 'n is prime', 'n ≥ 6'], 1, 'Σd = 3n = 2e must be even, so n must be even (K₄ shows n = 4 works).'],
+  ['Every complete graph Kₙ is', ['bipartite', '(n − 1)-regular', 'disconnected', 'a null graph'], 1, 'Each vertex of Kₙ is joined to the other n − 1 vertices.'],
+  ['Which of these is a circuit in K₄ with vertices 1, 2, 3, 4?', ['1 2 3 1', '1 2 1', '1 2 3 4', '1 2 3 2 1'], 0, '1 2 3 1 is closed and repeats only its first vertex. 1 2 1 would reuse edge 12, and 1 2 3 2 1 repeats edges.'],
+];
+const answers = {};
+const best = store.get('best', null);
+function updateScore(){
+  const ans = Object.keys(answers).length, sc = Object.values(answers).filter(Boolean).length;
+  document.getElementById('score').textContent = sc; document.getElementById('answered').textContent = ans;
+  document.getElementById('meter').style.width = (ans / Q.length * 100) + '%';
+  if (ans === Q.length){
+    const b = store.get('best', 0); if (sc > b) store.set('best', sc);
+  }
+  const b = store.get('best', null);
+  document.getElementById('best').textContent = b !== null ? `Your best: ${b} / ${Q.length}` : '';
+}
+function buildQuiz(){
+  const list = document.getElementById('quizList'); list.innerHTML = '';
+  document.getElementById('totalQ').textContent = Q.length;
+  Q.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<div class="qn">Question ${i + 1}</div><p class="qt"></p><div class="opts"></div><div class="explain"></div>`;
+    d.querySelector('.qt').textContent = q[0];
+    const opts = d.querySelector('.opts');
+    q[1].forEach((o, j) => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.addEventListener('click', () => {
+        if (i in answers) return;
+        answers[i] = j === q[2];
+        opts.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (k === q[2]) x.classList.add('right'); });
+        if (j !== q[2]) b.classList.add('wrong');
+        const ex = d.querySelector('.explain');
+        ex.innerHTML = (j === q[2] ? '<b class="yes">Correct.</b> ' : '<b class="no">Not quite.</b> ') + q[3];
+        ex.classList.add('show'); updateScore();
+      });
+      opts.appendChild(b);
+    });
+    list.appendChild(d);
+  });
+  updateScore();
+}
+document.getElementById('resetQuiz').addEventListener('click', () => { for (const k in answers) delete answers[k]; buildQuiz(); window.scrollTo({ top: document.getElementById('quiz').offsetTop - 10 }); });
+buildQuiz();
+
+/* =====================================================
+   FLASHCARDS
+   ===================================================== */
+let F = [
+  ['Graph', 'A pair G = (V, E): a non-empty set of vertices V and a set of edges E, each edge joining an unordered pair of vertices.'],
+  ['Self-loop', 'An edge whose two end vertices are the same vertex.'],
+  ['Parallel edges', 'Two or more edges with the same pair of end vertices.'],
+  ['Simple graph', 'A graph with no self-loops and no parallel edges.'],
+  ['Finite graph', 'A graph with finitely many vertices and edges.'],
+  ['Order and size', 'Order = number of vertices; size = number of edges.'],
+  ['Degree d(v)', 'The number of edges incident on v, with self-loops counted twice.'],
+  ['Handshaking lemma', 'Σ d(vᵢ) = 2e. Hence the number of odd-degree vertices is even.'],
+  ['Complete graph Kₙ', 'Every pair of distinct vertices is joined by one edge; n(n − 1)/2 edges.'],
+  ['Regular graph', 'All vertices have the same degree k (k-regular).'],
+  ['Bipartite graph', 'V splits into X and Y with every edge joining X to Y.'],
+  ['Complete bipartite Kᵣ,ₛ', 'Every vertex of X (r vertices) is joined to every vertex of Y (s vertices); rs edges.'],
+  ['Isolated vertex', 'A vertex of degree 0.'],
+  ['Pendant vertex', 'A vertex of degree 1 (end vertex).'],
+  ['Null graph', 'A graph with no edges.'],
+  ['Isomorphic graphs', 'Graphs with a one-to-one correspondence of vertices and edges that preserves incidence.'],
+  ['Subgraph', 'A graph whose vertices and edges all belong to G, with the same end vertices.'],
+  ['Edge-disjoint subgraphs', 'Subgraphs with no edge in common (they may share vertices).'],
+  ['Walk', 'An alternating sequence of vertices and edges with no repeated edge; vertices may repeat.'],
+  ['Path', 'An open walk in which no vertex is repeated.'],
+  ['Circuit', 'A closed walk in which no vertex except the first and last is repeated.'],
+  ['Connected graph', 'A graph with at least one path between every pair of vertices.'],
+  ['Component', 'A maximal connected subgraph of a graph.'],
+];
+let fi = 0; const flash = document.getElementById('flash');
+function showCard(){ flash.classList.remove('flipped'); document.getElementById('fFront').textContent = F[fi][0]; document.getElementById('fBack').textContent = F[fi][1]; document.getElementById('fCount').textContent = `${fi + 1} / ${F.length}`; }
+flash.addEventListener('click', () => flash.classList.toggle('flipped'));
+document.getElementById('fNext').addEventListener('click', () => { fi = (fi + 1) % F.length; showCard(); });
+document.getElementById('fPrev').addEventListener('click', () => { fi = (fi - 1 + F.length) % F.length; showCard(); });
+document.getElementById('fShuffle').addEventListener('click', () => { for (let i = F.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [F[i], F[j]] = [F[j], F[i]]; } fi = 0; showCard(); });
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('cards').classList.contains('active')) return;
+  if (e.key === 'ArrowRight') document.getElementById('fNext').click();
+  if (e.key === 'ArrowLeft') document.getElementById('fPrev').click();
+  if (e.key === ' ' && document.activeElement === flash){ e.preventDefault(); flash.classList.toggle('flipped'); }
+});
+showCard();
+
+/* start with an example in the lab */
+presets.kon();
+})();
+</script>
+</body>
+</html>
